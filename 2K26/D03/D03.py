@@ -1,4 +1,4 @@
-FILE_NAME="tests/t7"
+FILE_NAME="input"
 forest = open(FILE_NAME,"r").read().split()
 max_size = len(forest)
 
@@ -10,6 +10,8 @@ class Point:
     def __init__(self,x:int,y:int):
         self.x = x
         self.y = y
+    def __str__(self):
+        return f'({self.x};{self.y})'
 
 @invoke
 def silver():
@@ -36,19 +38,15 @@ def gold():
         return True
 
     count = 0 
-    for x1 in range(max_size):
-        for y1 in range(max_size):
-            P1 = Point(x1,y1)
-            if not check_point(P1): continue
-            for x2 in range(x1,max_size):
-                for y2 in range(y1,max_size):
-                    P2 = Point(x2,y2)
-                    if not check_point(P2): continue    
-                    delta_x = x2 - x1
-                    delta_y = y2 - y1
-                    P3 = Point(x2+delta_y,y2-delta_y)
-                    if not check_point(P3): continue    
-                    P4 = Point(x1-delta_y,y1+delta_x)   
-                    if not check_point(P4): continue    
-                    count += 1
+    for P1 in ( Point(x,y) for y in range(max_size) for x in range(max_size) ):
+        if not check_point(P1): continue
+        for P2 in ( Point(x,y) for x in range(P1.x+1,max_size) for y in range(P1.y,max_size) ):
+            if not check_point(P2): continue
+            delta_x = P2.x - P1.x
+            delta_y = P2.y - P1.y
+            P3 = Point(P2.x - delta_y, P2.y + delta_x)
+            if not check_point(P3): continue
+            P4 = Point(P1.x - delta_y, P1.y + delta_x)
+            if not check_point(P4): continue
+            count += 1
     print(count)
